@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Access Gate</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for subtle visual improvements */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="login-container" class="w-full max-w-md bg-white p-8 rounded-xl shadow-2xl transition duration-500 ease-in-out transform hover:scale-[1.01] border-t-4 border-indigo-600">
+        <!-- Header -->
+        <h1 class="text-3xl font-extrabold text-gray-900 text-center mb-2">Private Access</h1>
+        <p class="text-gray-500 text-center mb-8">Please enter the 4-digit access code.</p>
+
+        <!-- Input Field -->
+        <div class="mb-6">
+            <label for="codeInput" class="sr-only">Access Code</label>
+            <!-- Using type="tel" and pattern="\d*" is better for mobile number pad access -->
+            <input
+                type="tel"
+                id="codeInput"
+                maxlength="4"
+                pattern="\d*"
+                placeholder="0000"
+                class="w-full text-center tracking-[1em] p-4 text-3xl font-bold border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 transition duration-150"
+            >
+        </div>
+
+        <!-- Message/Error Box (Replaces alert()) -->
+        <div id="messageBox" class="text-center p-3 mb-6 hidden rounded-lg transition duration-300">
+            <!-- Message will appear here -->
+        </div>
+
+        <!-- Button -->
+        <button
+            id="accessButton"
+            class="w-full bg-indigo-600 text-white font-semibold py-3 px-4 rounded-lg shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:ring-opacity-50 transition duration-300 transform active:scale-95"
+        >
+            Enter Site
+        </button>
+
+        <!-- Loading Indicator (Hidden initially) -->
+        <div id="loadingIndicator" class="text-center mt-4 hidden">
+            <svg class="animate-spin h-5 w-5 text-indigo-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <p class="text-sm text-indigo-600 mt-2">Loading...</p>
+        </div>
+
+    </div>
+
+    <script>
+        // --- CONFIGURATION START ---
+        // 1. **REQUIRED:** Change this to your desired 4-digit access code.
+        const CORRECT_CODE = "1234";
+
+        // 2. **REQUIRED:** Change this to your Google Sites URL.
+        const REDIRECT_URL = "https://sites.google.com/view/practice-checks-v1/home";
+        // --- CONFIGURATION END ---
+
+        const codeInput = document.getElementById('codeInput');
+        const accessButton = document.getElementById('accessButton');
+        const messageBox = document.getElementById('messageBox');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+
+        /**
+         * Shows a message in the message box.
+         * @param {string} message The text to display.
+         * @param {string} type 'error' or 'success' to control styling.
+         */
+        function showMessage(message, type) {
+            messageBox.textContent = message;
+            messageBox.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700');
+
+            if (type === 'error') {
+                messageBox.classList.add('bg-red-100', 'text-red-700');
+            } else if (type === 'success') {
+                messageBox.classList.add('bg-green-100', 'text-green-700');
+            }
+        }
+
+        /**
+         * Clears the message box.
+         */
+        function clearMessage() {
+            messageBox.classList.add('hidden');
+        }
+
+        /**
+         * Handles the access attempt logic.
+         */
+        function handleAccessAttempt() {
+            clearMessage();
+            const enteredCode = codeInput.value.trim();
+
+            if (enteredCode.length !== 4 || isNaN(enteredCode)) {
+                showMessage("The code must be exactly 4 digits.", 'error');
+                return;
+            }
+
+            if (enteredCode === CORRECT_CODE) {
+                // Success path
+                showMessage("Access granted! Redirecting...", 'success');
+                accessButton.disabled = true;
+                accessButton.textContent = "Redirecting...";
+                loadingIndicator.classList.remove('hidden');
+
+                // Wait a moment before redirecting for visual confirmation
+                setTimeout(() => {
+                    window.location.href = REDIRECT_URL;
+                }, 1000);
+
+            } else {
+                // Failure path
+                showMessage("Incorrect code. Please try again.", 'error');
+                codeInput.value = ''; // Clear input on failure
+                codeInput.focus();
+            }
+        }
+
+        // Event Listeners
+        accessButton.addEventListener('click', handleAccessAttempt);
+
+        // Allow pressing Enter key to submit
+        codeInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault(); // Prevent default form submission behavior (though not a form here)
+                handleAccessAttempt();
+            }
+        });
+
+        // Autofocus on load
+        window.onload = () => {
+            codeInput.focus();
+        };
+
+    </script>
+</body>
+</html>
